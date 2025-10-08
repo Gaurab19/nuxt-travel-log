@@ -92,7 +92,9 @@ const attribution = computed(() =>
           :key="point.id"
           :lat-lng="[point.lat, point.long]"
           :draggable="false"
-        />
+        >
+          <LTooltip> {{ point.label }}--{{ point.description }}</LTooltip>
+        </LMarker>
       </div>
       <div v-else>
         <LMarker

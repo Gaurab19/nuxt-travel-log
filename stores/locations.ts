@@ -14,12 +14,14 @@ export const useLocationStore = defineStore("useLocationStore", () => {
       sideBarStore.sideBarItems = data.value.data.map((location: any) => ({
         id: location.id,
         label: location.name,
+        description: location.description,
         icon: "tabler:map-pin-filled",
         href: `/dashboard/location/${location.slug}`,
       }));
       mapStore.mapPoints = data.value.data.map((location: any) => ({
         id: location.id,
         label: location.name,
+        description: location.description,
         lat: location.lat,
         long: location.long,
       }));

@@ -75,6 +75,7 @@ const attribution = computed(() =>
       :zoom="props.zoom"
       :center="props.center"
       :use-global-leaflet="false"
+      :bounds="props.showAllLocation ? [[-90, -180], [90, 180]] : []"
     >
       <LTileLayer
         :url="tileUrl"

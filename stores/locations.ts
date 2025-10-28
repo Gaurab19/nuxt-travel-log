@@ -8,7 +8,7 @@ export const useLocationStore = defineStore("useLocationStore", () => {
     lazy: true,
   });
 
-  watchEffect(() => {
+  effect(() => {
     if (data?.value?.data) {
       sideBarStore.loading = false;
       sideBarStore.sideBarItems = data.value.data.map((location: any) => ({

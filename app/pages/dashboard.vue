@@ -87,7 +87,7 @@ onMounted(() => {
         </header>
       </div>
       <NuxtPage />
-      <AppMap class="h-[400px] mt-6" :show-all-location="true" />
+      <AppMap class="h-[400px] mt-6" :show-all-location="route.path === '/dashboard' ? true : false" />
     </div>
   </div>
 </template>

@@ -1,16 +1,12 @@
 <script setup lang="ts">
-import { LMap, LMarker, LTileLayer } from "@vue-leaflet/vue-leaflet";
+import type { PropType } from "vue";
+
+import type { MapPoint } from "../../../lib/types";
 
 import { CENTER_NEPAL } from "../../../lib/constants";
-import { useMapStore } from "../../../stores/map";
 import "leaflet/dist/leaflet.css";
 
-// Props
 const props = defineProps({
-  center: {
-    type: Array as () => [number, number],
-    default: () => CENTER_NEPAL,
-  },
   zoom: {
     type: Number,
     default: 12,
@@ -45,19 +41,31 @@ const props = defineProps({
     type: Number,
     default: 19,
   },
-  showAllLocation: {
-    type: Boolean,
-    default: true,
-  },
-  specificPoints: {
-    type: Array as () => { lat: number; long: number }[],
+  points: {
+    type: Array as PropType<MapPoint[]>,
     default: () => [],
   },
 });
 
-// Store
-const mapStore = useMapStore();
+// The part of Leaflet's map object used here.
+type LeafletMap = {
+  fitBounds: (bounds: [number, number][], options: { padding: [number, number]; maxZoom: number }) => unknown;
+};
+
 const colorMode = useColorMode();
+
+const map = shallowRef<LeafletMap>();
+
+// Moves the map so every point is visible. With no points, it stays on Nepal.
+function showPoints() {
+  if (map.value && props.points.length)
+    map.value.fitBounds(props.points.map(({ lat, long }): [number, number] => [lat, long]), { padding: [40, 40], maxZoom: props.zoom });
+}
+function onReady(leafletMap: LeafletMap) {
+  map.value = leafletMap;
+  showPoints();
+}
+watch(() => props.points, showPoints);
 
 // Dynamic values
 const tileUrl = computed(() =>
@@ -73,9 +81,9 @@ const attribution = computed(() =>
     <LMap
       :style="{ height: props.height }"
       :zoom="props.zoom"
-      :center="props.center"
+      :center="CENTER_NEPAL"
       :use-global-leaflet="false"
-      :bounds="props.showAllLocation ? [[-90, -180], [90, 180]] : []"
+      @ready="onReady"
     >
       <LTileLayer
         :url="tileUrl"
@@ -86,25 +94,14 @@ const attribution = computed(() =>
         :max-zoom="props.maxZoom"
       />
 
-      <!-- Markers from map store -->
-      <div v-if="props.showAllLocation">
-        <LMarker
-          v-for="point in mapStore.mapPoints"
-          :key="point.id"
-          :lat-lng="[point.lat, point.long]"
-          :draggable="false"
-        >
-          <LTooltip> {{ point.label }}--{{ point.description }}</LTooltip>
-        </LMarker>
-      </div>
-      <div v-else>
-        <LMarker
-          v-for="point in props.specificPoints"
-          :key="point.lat || point.long"
-          :lat-lng="[point.lat, point.long]"
-          :draggable="false"
-        />
-      </div>
+      <LMarker
+        v-for="point in props.points"
+        :key="point.id"
+        :lat-lng="[point.lat, point.long]"
+        :draggable="false"
+      >
+        <LTooltip>{{ point.description ? `${point.label}: ${point.description}` : point.label }}</LTooltip>
+      </LMarker>
     </LMap>
   </ClientOnly>
 </template>

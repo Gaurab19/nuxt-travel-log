@@ -1,35 +1,32 @@
-import { useMapStore } from "./map";
-import { useSideBarStore } from "./sidebar";
+import type { MapPoint, SidebarItem } from "~~/lib/types";
 
 export const useLocationStore = defineStore("useLocationStore", () => {
-  const sideBarStore = useSideBarStore();
-  const mapStore = useMapStore();
   const { data, status, refresh } = useFetch("/api/location", {
     lazy: true,
   });
 
-  effect(() => {
-    if (data?.value?.data) {
-      sideBarStore.loading = false;
-      sideBarStore.sideBarItems = data.value.data.map((location: any) => ({
-        id: location.id,
-        label: location.name,
-        description: location.description,
-        icon: "tabler:map-pin-filled",
-        href: `/dashboard/location/${location.slug}`,
-      }));
-      mapStore.mapPoints = data.value.data.map((location: any) => ({
-        id: location.id,
-        label: location.name,
-        description: location.description,
-        lat: location.lat,
-        long: location.long,
-      }));
-    }
-    sideBarStore.loading = status.value === "pending";
-  });
+  const locations = computed(() => data.value?.data ?? []);
+
+  const sidebarItems = computed<SidebarItem[]>(() => locations.value.map(location => ({
+    id: location.id,
+    label: location.name,
+    icon: "tabler:map-pin-filled",
+    href: `/dashboard/location/${location.slug}`,
+  })));
+
+  const mapPoints = computed<MapPoint[]>(() => locations.value.map(location => ({
+    id: location.id,
+    label: location.name,
+    description: location.description,
+    lat: location.lat,
+    long: location.long,
+  })));
+
   return {
-    locations: data,
+    data,
+    locations,
+    sidebarItems,
+    mapPoints,
     status,
     refresh,
   };

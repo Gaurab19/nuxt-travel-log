@@ -7,10 +7,6 @@ const { locations, status } = storeToRefs(locationStore);
 const selectedLocation = ref<any>(null);
 const modalRef = ref<HTMLDialogElement | null>(null);
 
-onMounted(() => {
-  locationStore.refresh();
-});
-
 function openModal(location: any) {
   selectedLocation.value = location;
   modalRef.value?.showModal();
@@ -77,9 +73,7 @@ function closeModal() {
           <ClientOnly>
             <AppMap
               class="h-96 w-full"
-              :specific-points="[{ lat: selectedLocation.lat, long: selectedLocation.long }]"
-              :show-all-location="false"
-              :center="[selectedLocation.lat, selectedLocation.long]"
+              :points="[{ ...selectedLocation, label: selectedLocation.name }]"
             />
           </ClientOnly>
 
@@ -106,11 +100,11 @@ function closeModal() {
 
     <!-- Locations List -->
     <div
-      v-else-if="locations?.data?.length"
+      v-else-if="locations.length"
       class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 p-4 overflow-y-auto"
     >
       <div
-        v-for="location in locations.data"
+        v-for="location in locations"
         :key="location.id"
         class="card w-full bg-base-100 shadow-md border border-base-300 hover:shadow-lg transition-all"
       >

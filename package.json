@@ -11,6 +11,8 @@
     "postinstall": "nuxt prepare",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "typecheck": "nuxt typecheck",
+    "test": "vitest run",
     "prepare": "husky"
   },
   "dependencies": {
@@ -29,6 +31,7 @@
     "drizzle-orm": "^0.44.4",
     "drizzle-zod": "^0.8.3",
     "eslint": "^9.33.0",
+    "h3": "1.15.4",
     "install": "^0.13.0",
     "nanoid": "^5.1.5",
     "npm": "^11.5.2",
@@ -48,7 +51,10 @@
     "eslint-plugin-format": "^1.0.1",
     "husky": "^9.1.7",
     "lint-staged": "^16.1.5",
-    "tsx": "^4.20.4"
+    "tsx": "^4.20.4",
+    "typescript": "5.9.2",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.4.5"
   },
   "lint-staged": {
     "*": "pnpm lint"

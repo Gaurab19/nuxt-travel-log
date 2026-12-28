@@ -1,75 +1,72 @@
-# Nuxt Minimal Starter
+# DestinationTracker
 
-Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+A travel log. Save the places you have been, or want to go, and see them all on one map.
 
-## Setup
+**[Open the live demo](https://nuxt-travel-log-alpha-three.vercel.app)** and sign in with GitHub or Google.
 
-Make sure to install dependencies:
+## What it does
 
-```bash
-# npm
-npm install
+- Sign in with GitHub or Google
+- Add a place with a name, description and coordinates
+- See every place on an interactive map, or open one from the sidebar
+- Light and dark themes
 
-# pnpm
-pnpm install
+Each user sees only their own places.
 
-# yarn
-yarn install
+## Built with
 
-# bun
-bun install
-```
+Nuxt 4, Vue 3 and TypeScript, with Pinia for state, Tailwind CSS and daisyUI for styling, and Leaflet for maps. The API runs on Nitro and
+stores data in Turso (SQLite) through Drizzle ORM. Better Auth handles sign-in.
 
-## Development Server
+## Run it locally
 
-Start the development server on `http://localhost:3000`:
+You need Node.js 22.12 or newer, pnpm and the [Turso CLI](https://docs.turso.tech/cli/installation).
 
-```bash
-# npm
-npm run dev
+1. Install the packages. The install step checks your settings, so create a `.env` file first:
 
-# pnpm
-pnpm dev
+   | Name                                                 | Value                                          |
+   | ---------------------------------------------------- | ---------------------------------------------- |
+   | `TURSO_DATABASE_URL`                                 | `http://127.0.0.1:8080` for the local database |
+   | `TURSO_AUTH_TOKEN`                                   | Only needed outside development                |
+   | `BETTER_AUTH_SECRET`                                 | Any long random text                           |
+   | `BETTER_AUTH_URL`                                    | `http://localhost:3000`                        |
+   | `AUTH_GITHUB_CLIENT_ID`, `AUTH_GITHUB_CLIENT_SECRET` | From a GitHub OAuth app                        |
+   | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`           | From a Google OAuth client                     |
 
-# yarn
-yarn dev
+   ```bash
+   pnpm install
+   ```
 
-# bun
-bun run dev
-```
+2. Start the app and the local database:
 
-## Production
+   ```bash
+   pnpm dev
+   ```
 
-Build the application for production:
+3. In a second terminal, create the tables:
 
-```bash
-# npm
-npm run build
+   ```bash
+   pnpm exec drizzle-kit migrate
+   ```
 
-# pnpm
-pnpm build
+Then open http://localhost:3000.
 
-# yarn
-yarn build
+## Checks
 
-# bun
-bun run build
-```
+| Command          | What it does                                        |
+| ---------------- | --------------------------------------------------- |
+| `pnpm lint`      | Checks code style                                   |
+| `pnpm typecheck` | Checks types                                        |
+| `pnpm test`      | Tests the location API against a temporary database |
 
-Locally preview production build:
+GitHub Actions runs all three on every push to `main`.
 
-```bash
-# npm
-npm run preview
+## How it is organised
 
-# pnpm
-pnpm preview
-
-# yarn
-yarn preview
-
-# bun
-bun run preview
-```
-
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+| Folder    | Contents                                             |
+| --------- | ---------------------------------------------------- |
+| `app/`    | Pages, layouts and components                        |
+| `stores/` | Pinia stores for the session and the locations       |
+| `server/` | API routes and the middleware that reads the session |
+| `lib/`    | Database schema, queries, sign-in and settings       |
+| `tests/`  | API tests                                            |

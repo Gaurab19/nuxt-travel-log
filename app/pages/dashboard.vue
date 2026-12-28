@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { useLocationStore } from "~~/stores/locations";
-import { useSideBarStore } from "~~/stores/sidebar";
 
-const useSidebarStore = useSideBarStore();
 const locationStore = useLocationStore();
 
 const route = useRoute();
@@ -15,10 +13,10 @@ const isSideBarOpen = useCookie<boolean>("isSideBarOpen", {
 function toggleSidebar() {
   isSideBarOpen.value = !isSideBarOpen.value;
 }
-onMounted(() => {
-  if (route.path !== "/dashboard") {
-    locationStore.refresh();
-  }
+
+const selectedPoint = computed(() => {
+  const selected = locationStore.locations.find(({ slug }) => slug === route.params.slug);
+  return locationStore.mapPoints.find(({ id }) => id === selected?.id);
 });
 </script>
 
@@ -46,16 +44,16 @@ onMounted(() => {
           :is-side-bar-open="isSideBarOpen"
         />
         <ClientOnly>
-          <div v-if="useSidebarStore?.loading || useSidebarStore?.sideBarItems?.length" class="divider" />
-          <div v-if="useSidebarStore?.loading" class="px-4">
+          <div v-if="locationStore.status === 'pending' || locationStore.sidebarItems.length" class="divider" />
+          <div v-if="locationStore.status === 'pending'" class="px-4">
             <div class="skeleton h-4 w-full" />
           </div>
-          <div v-if="!useSidebarStore?.loading && useSidebarStore?.sideBarItems?.length" class="flex flex-col">
+          <div v-else-if="locationStore.sidebarItems.length" class="flex flex-col">
             <SidebarButton
-              v-for="item in useSidebarStore.sideBarItems"
+              v-for="item in locationStore.sidebarItems"
               :key="item.id"
               :title="item.label"
-              redirect-link="/dashboard"
+              :redirect-link="item.href"
               :icon="item.icon"
               :is-side-bar-open="isSideBarOpen"
             />
@@ -87,7 +85,17 @@ onMounted(() => {
         </header>
       </div>
       <NuxtPage />
-      <AppMap class="h-[400px] mt-6" :show-all-location="route.path === '/dashboard' ? true : false" />
+      <AppMap
+        v-if="route.path === '/dashboard'"
+        class="h-[400px] mt-6"
+        :points="locationStore.mapPoints"
+      />
+      <AppMap
+        v-else-if="selectedPoint"
+        :key="selectedPoint.id"
+        class="h-[400px] mt-6"
+        :points="[selectedPoint]"
+      />
     </div>
   </div>
 </template>

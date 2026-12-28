@@ -1,3 +1,4 @@
+import { createError, readValidatedBody, sendError } from "h3";
 import slugify from "slug";
 
 import { LocationInsertSchema } from "../../lib/db/schema/location";
@@ -30,7 +31,7 @@ export default defineAuthenticatedEventHandler(async (event) => {
   }
   const slug = await findUniqueSlug(slugify(result.data.name));
   try {
-    return createLocation(result.data, slug, event.context.user.id);
+    return await createLocation(result.data, slug, event.context.user.id);
   }
   catch (e) {
     const error = e as any;

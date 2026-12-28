@@ -5,8 +5,10 @@ import { toTypedSchema } from "@vee-validate/zod";
 
 import { LocationInsertSchema } from "../../../lib/db/schema/location";
 import { useAuthStore } from "../../../stores/auth";
+import { useLocationStore } from "../../../stores/locations";
 
 const auth = useAuthStore();
+const locationStore = useLocationStore();
 
 const router = useRouter();
 
@@ -20,13 +22,13 @@ const onSubmit = handleSubmit(async (values) => {
   try {
     loading.value = true;
     submitError.value = "";
-    const res = await $fetch("/api/location", {
+    await $fetch("/api/location", {
       method: "POST",
       body: values,
     });
-    console.warn(res);
     submitted.value = true;
-    navigateTo("/dashboard");
+    await locationStore.refresh();
+    await navigateTo("/dashboard");
   }
   catch (error) {
     const e = error as FetchError;

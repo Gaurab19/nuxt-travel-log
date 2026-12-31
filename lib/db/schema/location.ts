@@ -19,7 +19,7 @@ export const location = sqliteTable("location", {
   unique().on(t.name, t.userId),
 ]);
 export const LocationInsertSchema = createInsertSchema(location, {
-  name: field => field.min(1).max(100),
+  name: field => field.trim().min(1, "Give the place a name").max(100),
   description: field => field.max(500),
   lat: field => field.min(-90).max(90),
   long: field => field.min(-180).max(180),

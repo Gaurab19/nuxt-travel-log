@@ -11,22 +11,26 @@ const isDark = computed({
 </script>
 
 <template>
-  <label class="swap swap-rotate">
-    <!-- Toggle checkbox -->
-    <input v-model="isDark" type="checkbox">
-
-    <!-- Light Mode Icon (Sun) -->
-    <Icon
-      class="swap-on"
-      name="tabler:sun"
-      size="24"
-    />
-
-    <!-- Dark Mode Icon (Moon) -->
-    <Icon
-      class="swap-off"
-      name="mdi:moon-waning-crescent"
-      size="24"
-    />
-  </label>
+  <ClientOnly>
+    <label class="btn btn-ghost btn-circle swap swap-rotate">
+      <input
+        v-model="isDark"
+        type="checkbox"
+        aria-label="Dark theme"
+      >
+      <Icon
+        class="swap-on"
+        name="tabler:sun"
+        size="22"
+      />
+      <Icon
+        class="swap-off"
+        name="tabler:moon"
+        size="22"
+      />
+    </label>
+    <template #fallback>
+      <span class="size-10" />
+    </template>
+  </ClientOnly>
 </template>

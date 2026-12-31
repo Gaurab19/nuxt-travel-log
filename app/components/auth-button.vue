@@ -1,103 +1,85 @@
 <script lang="ts" setup>
-import { useAuthStore } from "../../stores/auth"; // adjust path
+import { useAuthStore } from "~~/stores/auth";
 
-const props = defineProps<{
-  showText?: boolean;
+defineProps<{
+  /** Full-width buttons for the home page. The menu bar shows icons. */
+  large?: boolean;
 }>();
 
 const authStore = useAuthStore();
-const activeProvider = ref<string | null>(null);
+const activeProvider = ref<string>();
 
-const providers = ref([
-  { name: "github", label: "GitHub", icon: "tabler:brand-github", color: "accent" },
-  // { name: "linkedin", label: "LinkedIn", icon: "tabler:brand-linkedin", color: "primary" },
-  { name: "google", label: "Gmail", icon: "tabler:brand-google", color: "error" },
-  // { name: "twitter", label: "Twitter", icon: "tabler:brand-twitter", color: "info" },
-]);
+const providers = [
+  { name: "github", label: "GitHub", icon: "tabler:brand-github" },
+  { name: "google", label: "Google", icon: "tabler:brand-google" },
+];
 
-function buttonClasses(color: string): string {
-  return [
-    `btn btn-${color} tooltip flex items-center transition-all duration-200`,
-    props.showText ? "" : "btn-circle",
-    authStore.loading ? "opacity-70 cursor-not-allowed" : "",
-  ].join(" ");
-}
-
-async function signIn(providerName: string) {
+async function signIn(provider: string) {
   if (activeProvider.value)
     return;
-  activeProvider.value = providerName;
-
+  activeProvider.value = provider;
   try {
-    await authStore.signIn(providerName);
+    await authStore.signIn(provider);
   }
   finally {
-    activeProvider.value = null;
+    activeProvider.value = undefined;
   }
 }
 </script>
 
 <template>
-  <div v-if="!authStore.loading && authStore.user" class="dropdown dropdown-end dropdown-buttom">
-    <div
-      tabindex="0"
-      role="button"
-      class="btn m-1"
-    >
-      <div v-if="authStore?.user?.image" class="avatar">
-        <div class="w-8 h-8 rounded-full overflow-hidden">
-          <img
-            :src="authStore.user.image"
-            :alt="authStore?.user?.name"
-            class="w-full h-full object-cover"
-          >
-        </div>
-      </div>
-      {{ authStore.user.name }}
-    </div>
-    <ul
-      v-if="!showText"
-      tabindex="0"
-      class="dropdown-content menu bg-primary text-white rounded-box z-1 w-52 p-2 shadow-sm"
-    >
-      <li>
-        <NuxtLink to="/sign-out">
-          <Icon name="tabler:logout-2" size="24" />
-          Sign Out
-        </NuxtLink>
-      </li>
-    </ul>
-  </div>
-  <div
-    v-else
-    class="flex gap-2 justify-center"
-    :disabled="authStore.loading"
-  >
-    <div
-      v-for="provider in providers"
-      :key="provider.name"
-      class="tooltip tooltip-bottom"
-      :data-tip="`Sign in with ${provider.label}`"
-    >
+  <ClientOnly>
+    <div v-if="authStore.user" class="dropdown dropdown-end">
       <button
-        :class="buttonClasses(provider.color)"
+        type="button"
+        class="btn btn-ghost"
+        aria-haspopup="true"
+      >
+        <img
+          v-if="authStore.user.image"
+          :src="authStore.user.image"
+          alt=""
+          class="size-7 rounded-full object-cover"
+        >
+        <span class="max-w-32 truncate">{{ authStore.user.name }}</span>
+      </button>
+      <ul tabindex="0" class="menu dropdown-content z-10 mt-1 w-48 rounded-box border border-base-300 bg-base-100 p-2 shadow-md">
+        <li>
+          <NuxtLink to="/dashboard">
+            <Icon name="tabler:map-2" size="20" />
+            My places
+          </NuxtLink>
+        </li>
+        <li>
+          <NuxtLink to="/sign-out">
+            <Icon name="tabler:logout-2" size="20" />
+            Sign out
+          </NuxtLink>
+        </li>
+      </ul>
+    </div>
+    <div v-else class="flex flex-wrap gap-2">
+      <button
+        v-for="provider in providers"
+        :key="provider.name"
+        type="button"
+        class="btn"
+        :class="large ? '' : 'btn-ghost btn-circle'"
         :aria-label="`Sign in with ${provider.label}`"
-        :disabled="activeProvider === provider.name"
+        :title="`Sign in with ${provider.label}`"
+        :disabled="authStore.loading || !!activeProvider"
         @click="signIn(provider.name)"
       >
-        <!-- icon or spinner -->
-        <template v-if="activeProvider === provider.name">
-          <span class="loading loading-infinity w-5 h-5" />
+        <span v-if="activeProvider === provider.name" class="loading loading-spinner loading-sm" />
+        <Icon
+          v-else
+          :name="provider.icon"
+          size="22"
+        />
+        <template v-if="large">
+          Sign in with {{ provider.label }}
         </template>
-        <template v-else>
-          <icon :name="provider.icon" size="24" />
-        </template>
-
-        <!-- text -->
-        <span v-if="props.showText" class="ml-2">
-          {{ provider.label }}
-        </span>
       </button>
     </div>
-  </div>
+  </ClientOnly>
 </template>

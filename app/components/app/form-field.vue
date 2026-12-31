@@ -1,29 +1,36 @@
 <script setup lang="ts">
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   label: string;
-  type?: string;
+  type?: "text" | "number" | "date" | "textarea";
   name: string;
-  modelValue?: string | number;
   error?: string;
   disabled?: boolean;
-}>();
+}>(), { type: "text" });
+
+const id = useId();
 </script>
 
 <template>
-  <fieldset class="fieldset">
-    <legend class="fieldset-legend">
-      {{ props.label }}
-    </legend>
+  <div>
+    <label :for="id" class="mb-1 block font-medium">{{ props.label }}</label>
     <Field
+      :id="id"
       :as="props.type === 'textarea' ? 'textarea' : 'input'"
-      :type="props.type !== 'textarea' ? props.type : undefined"
+      :type="props.type === 'textarea' ? undefined : props.type"
+      :step="props.type === 'number' ? 'any' : undefined"
       class="w-full"
       :name="props.name"
-      :class="{ 'input-error': props?.error, 'input': props.type === 'text' || props.type === 'number', 'textarea': props.type === 'textarea' }"
-      :disabled="props?.disabled"
+      :class="[props.type === 'textarea' ? 'textarea' : 'input', props.error && (props.type === 'textarea' ? 'textarea-error' : 'input-error')]"
+      :disabled="props.disabled"
+      :aria-invalid="!!props.error"
+      :aria-describedby="props.error ? `${id}-error` : undefined"
     />
-    <p v-if="props?.error" class="fieldset-label text-error">
+    <p
+      v-if="props.error"
+      :id="`${id}-error`"
+      class="mt-1 text-sm text-error"
+    >
       {{ props.error }}
     </p>
-  </fieldset>
+  </div>
 </template>

@@ -1,32 +1,51 @@
 <script setup lang="ts">
-import { useAuthStore } from "../../stores/auth";
+import { isVisited } from "~~/lib/places";
+import { samplePlaces } from "~~/lib/sample-places";
+import { useAuthStore } from "~~/stores/auth";
 
 const authStore = useAuthStore();
-const config = useRuntimeConfig();
-console.warn("App version:", config.public.appVersion);
+const points = samplePlaces.map(place => ({ ...place, label: place.name, visited: isVisited(place) }));
+
+useSeoMeta({
+  title: "DestinationTracker: a map of everywhere you've been",
+  description: "Pin the places you've visited and the ones you still want to see, and keep notes on every trip.",
+});
 </script>
 
 <template>
-  <div class="container mx-auto hero bg-base-300 mt-4">
-    <div class="hero-content text-center min-h-96">
-      <div class="max-w-md">
-        <h1 class="text-5xl font-bold">
-          Travel Log
-        </h1>
-        <p class="py-6">
-          Save the places you have been, or want to go, and see them all on one map.
-        </p>
-        <div class="grid gap-3">
-          <auth-button v-if="!authStore?.user" :show-text="true" />
-          <NuxtLink
-            v-else
-            to="/dashboard"
-            class="btn btn-primary"
-          >
-            Continue to Dashboard
-          </NuxtLink>
-        </div>
+  <div class="grid flex-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+    <div class="flex flex-col justify-center gap-6 px-5 py-12 lg:pl-[max(1.25rem,calc((100vw-80rem)/2))] lg:pr-12">
+      <h1 class="text-5xl leading-[1.05] font-bold text-balance lg:text-6xl">
+        Your travels, on one map
+      </h1>
+      <p class="max-w-prose text-lg">
+        Pin the places you've been and the ones you still want to see. Add the dates and a few notes each time you go, so you remember more than the photos.
+      </p>
+      <div class="flex flex-wrap items-center gap-3">
+        <NuxtLink
+          v-if="authStore.user"
+          to="/dashboard"
+          class="btn btn-primary btn-lg"
+        >
+          Open my places
+        </NuxtLink>
+        <NuxtLink
+          v-else
+          to="/demo"
+          class="btn btn-primary btn-lg"
+        >
+          Try the demo
+        </NuxtLink>
       </div>
+      <div v-if="!authStore.user" class="space-y-3">
+        <p>Or start your own map:</p>
+        <AuthButton large />
+      </div>
+    </div>
+    <div class="min-h-96 border-base-300 max-lg:border-t lg:border-l">
+      <ClientOnly>
+        <AppMap :points="points" />
+      </ClientOnly>
     </div>
   </div>
 </template>

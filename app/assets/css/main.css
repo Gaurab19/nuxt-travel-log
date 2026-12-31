@@ -4,3 +4,70 @@
     light --default,
     dark --prefersdark;
 }
+@plugin "daisyui/theme" {
+  name: "light";
+  default: true;
+  color-scheme: light;
+  --color-base-100: #ffffff;
+  --color-base-200: #eff6f3;
+  --color-base-300: #d3e2dd;
+  --color-base-content: #12312e;
+  --color-primary: #0f6b60;
+  --color-primary-content: #ffffff;
+  --color-accent: #c93a2b;
+  --color-accent-content: #ffffff;
+  --color-error: #b3261e;
+  --color-error-content: #ffffff;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+}
+@plugin "daisyui/theme" {
+  name: "dark";
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: #10231f;
+  --color-base-200: #0b1a17;
+  --color-base-300: #2a4640;
+  --color-base-content: #e4f0ec;
+  --color-primary: #58c9b3;
+  --color-primary-content: #06201b;
+  --color-accent: #ff8a75;
+  --color-accent-content: #2b0a05;
+  --color-error: #ff9b8f;
+  --color-error-content: #2b0a05;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+}
+
+/* Map pins. Leaflet creates these elements, so scoped styles can't reach them. */
+.map-pin {
+  color: #c93a2b;
+}
+.map-pin.is-visited {
+  color: #0f6b60;
+}
+.map-pin svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.35));
+  transform-origin: 50% 100%;
+  transition: transform 0.15s;
+}
+.map-pin.is-active svg {
+  transform: scale(1.35);
+}
+/* Keeps the map's own layers below menus and dialogs. */
+.leaflet-container {
+  isolation: isolate;
+  font: inherit;
+}
+/* Turns the light map tiles dark, so no second map service is needed. */
+[data-theme="dark"] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.85);
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-pin svg {
+    transition: none;
+  }
+}

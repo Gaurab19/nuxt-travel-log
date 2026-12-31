@@ -6,9 +6,11 @@ A travel log. Save the places you have been, or want to go, and see them all on 
 
 ## What it does
 
-- Sign in with GitHub or Google
-- Add a place with a name, description and coordinates
-- See every place on an interactive map, or open one from the sidebar
+- Add a place by searching for it, clicking the map or dragging a pin
+- Log each visit with dates and notes, and edit or delete them later
+- See visited places and the ones still to see on one map, with search and filters
+- Count the days you have travelled
+- Sign in with GitHub or Google, or look around the public demo at `/demo`
 - Light and dark themes
 
 Each user sees only their own places.
@@ -17,6 +19,9 @@ Each user sees only their own places.
 
 Nuxt 4, Vue 3 and TypeScript, with Pinia for state, Tailwind CSS and daisyUI for styling, and Leaflet for maps. The API runs on Nitro and
 stores data in Turso (SQLite) through Drizzle ORM. Better Auth handles sign-in.
+
+Map tiles come from OpenStreetMap, and place search from its Nominatim service. Both are free with
+[usage limits](https://operations.osmfoundation.org/policies/nominatim/), which suit a small site. Search only runs when asked, never while typing.
 
 ## Run it locally
 
@@ -53,11 +58,11 @@ Then open http://localhost:3000.
 
 ## Checks
 
-| Command          | What it does                                        |
-| ---------------- | --------------------------------------------------- |
-| `pnpm lint`      | Checks code style                                   |
-| `pnpm typecheck` | Checks types                                        |
-| `pnpm test`      | Tests the location API against a temporary database |
+| Command          | What it does                               |
+| ---------------- | ------------------------------------------ |
+| `pnpm lint`      | Checks code style                          |
+| `pnpm typecheck` | Checks types                               |
+| `pnpm test`      | Tests the API against a temporary database |
 
 GitHub Actions runs all three on every push to `main`.
 

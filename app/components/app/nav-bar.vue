@@ -1,16 +1,12 @@
-<script setup lang="ts">
-</script>
-
 <template>
-  <div class="navbar bg-primary text-primary-content">
-    <div class="navbar-start">
-      <NuxtLink to="/" class="btn btn-ghost text-xl">
-        Travel Log
-      </NuxtLink>
-    </div>
-    <div class="navbar-end gap-4">
+  <header class="flex min-h-16 items-center justify-between gap-3 border-b border-base-300 bg-base-100 px-4">
+    <NuxtLink to="/" class="flex items-center gap-2 text-lg font-bold">
+      <PlacePin class="w-5 text-accent" />
+      DestinationTracker
+    </NuxtLink>
+    <div class="flex items-center gap-2">
       <AppThemeToggle />
-      <auth-button :show-text="false" />
+      <AuthButton />
     </div>
-  </div>
+  </header>
 </template>
